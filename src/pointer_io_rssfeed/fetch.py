@@ -5,14 +5,14 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
-import httpx
+import httpx2
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
     import trio
 
-BASE_URL = httpx.URL("https://www.pointer.io/")
+BASE_URL = httpx2.URL("https://www.pointer.io/")
 
 # Browser-style headers avoid Pointer's Cloudflare managed challenge on GitHub Actions.
 _BROWSER_HEADERS = {
@@ -25,18 +25,18 @@ _BROWSER_HEADERS = {
 
 
 @asynccontextmanager
-async def pointer_client() -> AsyncIterator[httpx.AsyncClient]:
+async def pointer_client() -> AsyncIterator[httpx2.AsyncClient]:
     """Yield an HTTP client configured for Pointer's archive endpoints."""
-    async with httpx.AsyncClient(
+    async with httpx2.AsyncClient(
         base_url=BASE_URL,
         follow_redirects=True,
         headers=_BROWSER_HEADERS,
-        timeout=httpx.Timeout(30),
+        timeout=httpx2.Timeout(30),
     ) as client:
         yield client
 
 
-async def fetch_archive_html(*, client: httpx.AsyncClient, href: str, cache_dir: trio.Path) -> str:
+async def fetch_archive_html(*, client: httpx2.AsyncClient, href: str, cache_dir: trio.Path) -> str:
     """Read an archive page from cache, downloading and caching it when absent."""
     cache_path = cache_dir / f"{post_id_from_href(href)}.html"
 
