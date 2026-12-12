@@ -10,7 +10,7 @@ import sys
 import zoneinfo
 
 import click
-import httpx
+import httpx2
 import trio
 
 from pointer_io_rssfeed import archive, cleanup, fetch, render, rss
@@ -88,7 +88,7 @@ async def _generate_feed(max_concurrency: int, cache_dir: trio.Path) -> None:
             async with trio.open_nursery() as nursery:
                 for entry in entries:
                     nursery.start_soon(worker, entry)
-    except httpx.HTTPStatusError as error:
+    except httpx2.HTTPStatusError as error:
         _LOGGER.exception("HTTP failure. HTTP response content: %s", error.response.content)
         raise SystemExit(1) from error
 
@@ -112,7 +112,7 @@ async def _generate_feed(max_concurrency: int, cache_dir: trio.Path) -> None:
 
 
 async def _entry_to_rss_item(
-    *, entry: archive.ArchiveEntry, client: httpx.AsyncClient, cache_dir: trio.Path
+    *, entry: archive.ArchiveEntry, client: httpx2.AsyncClient, cache_dir: trio.Path
 ) -> rss.Item:
     html = await fetch.fetch_archive_html(client=client, href=entry.href, cache_dir=cache_dir)
     return rss.Item(

@@ -11,7 +11,7 @@ dependencies = [
   "attrs",
   "beautifulsoup4",
   "click",
-  "httpx",
+  "httpx2",
   "trio",
 ]
 
